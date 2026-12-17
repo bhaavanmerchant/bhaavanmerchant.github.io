@@ -121,3 +121,87 @@
   addEventListener('resize', scheduleNav);
   updateNav();
 })();
+
+(() => {
+  const game = document.getElementById('signal-game');
+  if (!game.showModal) return;
+
+  const trigger = document.querySelector('.signal');
+  const board = game.querySelector('.game-board');
+  const status = game.querySelector('[role="status"]');
+  const action = game.querySelector('.primary');
+
+  const stage = game.querySelector('#game-stage');
+  // Apply reversible patches to a passing suite so each stage is solvable.
+  const levels = [
+    { name: 'Training data', patches: [4],
+      checks: ['Sources', 'Licence', 'Secrets', 'Parsing', 'Dedup', 'Quality', 'Tokens', 'Splits', 'Leakage'] },
+    { name: 'Fine-tuning', patches: [0, 8],
+      checks: ['Batch', 'Context', 'Masking', 'Loss', 'Gradient', 'Memory', 'Weights', 'Resume', 'Export'] },
+    { name: 'Agent evals', patches: [1, 3, 8],
+      checks: ['Search', 'Plan', 'Tools', 'Edits', 'Build', 'Tests', 'Debug', 'Retry', 'Review'] },
+    { name: 'Load test', patches: [0, 2, 6, 8],
+      checks: ['Queue', 'Cache', 'Batch', 'GPU', 'Tokens', 'Quota', 'Timeout', 'P99', 'Cost'] },
+    { name: 'Canary rollout', patches: [0, 1, 4, 5, 6],
+      checks: ['Traffic', 'Errors', 'Latency', 'Quality', 'Safety', 'Budget', 'Alerts', 'Fallback', 'Rollback'] }
+  ];
+  let level = 0;
+  let moves;
+  let results;
+  let solved;
+
+  function flip(index) {
+    results.forEach((passed, i) => {
+      const dx = Math.abs(i % 3 - index % 3);
+      const dy = Math.abs(Math.floor(i / 3) - Math.floor(index / 3));
+      if (dx + dy <= 1) results[i] = !passed;
+    });
+  }
+
+  function render() {
+    const passed = results.filter(Boolean).length;
+    solved = passed === tiles.length;
+    const shipped = solved && level === levels.length - 1;
+    stage.textContent = shipped ? 'Agent shipped!' : `${level + 1}/${levels.length} · ${levels[level].name}`;
+    tiles.forEach((tile, i) => {
+      tile.dataset.result = results[i] ? 'pass' : 'fail';
+      tile.setAttribute('aria-label', `${tile.textContent}, ${tile.dataset.result}`);
+      tile.disabled = solved;
+    });
+    const progress = shipped ? 'Live in production' : `${passed}/${tiles.length} passing`;
+    status.textContent = `${progress} · ${moves} ${moves === 1 ? 'patch' : 'patches'}`;
+    action.textContent = solved ? (shipped ? 'Play again' : 'Next stage') : 'Reset';
+    if (solved) action.focus();
+  }
+
+  const tiles = levels[0].checks.map((_, i) => {
+    const tile = document.createElement('button');
+    tile.addEventListener('click', () => {
+      flip(i);
+      moves++;
+      render();
+    });
+    board.append(tile);
+    return tile;
+  });
+
+  function startLevel() {
+    results = tiles.map(() => true);
+    tiles.forEach((tile, i) => { tile.textContent = levels[level].checks[i]; });
+    levels[level].patches.forEach(flip);
+    moves = 0;
+    render();
+    tiles[4].focus();
+  }
+
+  action.addEventListener('click', () => {
+    if (solved) level = (level + 1) % levels.length;
+    startLevel();
+  });
+  trigger.addEventListener('click', () => {
+    game.showModal();
+    if (!results) startLevel();
+    else (solved ? action : tiles[4]).focus();
+  });
+  trigger.disabled = false;
+})();

@@ -65,7 +65,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 4.2vw, 66px); align-items: center; padding-block: clamp(58px, 7.7vw, 116px) clamp(43px, 5.1vw, 76px); }
 .hero-copy { min-width: 0; }
 .hero-label { display: flex; gap: .68em; align-items: center; color: var(--accent); }
-.signal { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent); margin-inline: 4px 5px; }
+.signal { position: relative; padding: 0; border: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent); margin-inline: 4px 5px; }
 h1 { margin: .22em 0 .25em; font-size: clamp(3.7rem, 8.25vw, 8.1rem); line-height: .89; font-weight: 800; letter-spacing: -.088em; }
 h1 > span, h2 > span { color: var(--accent); }
 .lede { max-width: 30rem; font-size: clamp(1.09rem, 1.85vw, 1.5rem); letter-spacing: -.028em; line-height: 1.38; font-weight: 540; }
@@ -225,7 +225,42 @@ h2 { font-size: clamp(2.4rem, 6vw, 5.45rem); line-height: .99; letter-spacing: -
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+/* Ship the Agent */
+.signal::after { content: ""; position: absolute; inset: -13px; border-radius: 50%; }
+.signal:enabled:hover::after, .signal:focus-visible::after { border: 1px dashed currentColor; }
+.signal:disabled { cursor: default; }
+#signal-game { width: min(26rem, 94vw); padding: 1.25rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); color: var(--ink); }
+#signal-game::backdrop { background: #0a1034ad; }
+.game-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#game-stage { color: var(--accent); }
+#game-title { font-size: clamp(1.4rem, 7vw, 2rem); margin-top: .25rem; }
+#game-rules { margin-top: .65rem; font-size: .92rem; color: var(--muted); }
+#signal-game [role="status"] { letter-spacing: .025em; }
+#signal-game .button { flex-shrink: 0; }
+.game-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; padding: .75rem; margin: 1rem 0; border-radius: 1rem; background: linear-gradient(140deg, var(--blue-panel), var(--navy)); }
+.game-board button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .4rem;
+  padding: 0;
+  min-height: clamp(4rem, 21vw, 5.75rem);
+  border: 1px solid #ffb8aa88;
+  border-radius: .6rem;
+  background: #17194099;
+  color: white;
+  font: 600 clamp(.65rem, 3vw, .8rem) var(--mono);
+  outline-color: white;
+  outline-offset: 1px;
+}
+.game-board button::before { content: "× FAIL"; color: #ffb8aa; letter-spacing: .06em; }
+.game-board [data-result="pass"] { border-color: #e7ffa077; background: #e7ffa012; }
+.game-board [data-result="pass"]::before { content: "✓ PASS"; color: var(--lime); letter-spacing: .06em; }
+.game-board button:enabled:hover { border-color: white; box-shadow: inset 0 0 0 1px white; }
+.game-board button:disabled { cursor: default; }
+
 @media print {
+  #signal-game, #signal-game::backdrop { display: none !important; }
   @page { margin: 13mm; }
   :root, :root[data-mode="dark"] { color-scheme: light; --ink: #17192b; --muted:#34394d; --accent:#1c37a2; --line:#ccc; --surface:#fff; --bg:#fff; }
   body { background: white; font-size: 9pt; }

@@ -35,7 +35,7 @@
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="name">
       <div class="hero-copy">
-        <p class="eyebrow hero-label"><span class="signal" aria-hidden="true"></span> Staff Software Engineer <span class="slash">/</span> ML</p>
+        <p class="eyebrow hero-label"><button class="signal" type="button" aria-label="Play Ship the Agent" title="Play Ship the Agent" aria-haspopup="dialog" disabled></button> Staff Software Engineer <span class="slash">/</span> ML</p>
         <h1 id="name">Bhaavan <br>Merchant<span>.</span></h1>
         <p class="lede">I build AI models that write code and the systems that measure whether they’re getting better.</p>
         <p class="location"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21c3-3.8 7-7.3 7-12a7 7 0 0 0-14 0c0 4.7 4 8.2 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg> London, UK <span aria-hidden="true">·</span> Currently at Meta</p>
@@ -172,5 +172,20 @@
     </section>
   </main>
   <footer class="shell footer"><span>Bhaavan Merchant <span class="slash">/</span> London, UK</span><a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a></footer>
+  <dialog id="signal-game" aria-labelledby="game-title" aria-describedby="game-rules">
+    <div class="game-row">
+      <div>
+        <p class="eyebrow" id="game-stage"></p>
+        <h2 id="game-title">Ship the Agent<span>.</span></h2>
+      </div>
+      <form method="dialog"><button class="icon-button" aria-label="Close game">✕</button></form>
+    </div>
+    <p id="game-rules">You own the coding agent rollout. Get all nine checks passing. Patching a tile flips its result and those directly above, below, left and right.</p>
+    <div class="game-board"></div>
+    <div class="game-row">
+      <p class="eyebrow" role="status"></p>
+      <button class="button primary" type="button">Reset</button>
+    </div>
+  </dialog>
 </body>
 </html>
